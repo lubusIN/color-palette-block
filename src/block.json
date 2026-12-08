@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "blablablocks/color-palette",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"title": "Color Palette",
 	"category": "design",
 	"icon": "art",
