@@ -2,8 +2,9 @@
 
 /**
  * Plugin Name:			BlaBlaBlocks Color Palette Block
+ * Plugin URI:			https://lubus.in
  * Description: 		Add color palettes to your website
- * Version: 			2.0.0
+ * Version: 			2.0.1
  * Requires at least: 	6.6
  * Requires PHP: 		7.4
  * Author: 				LUBUS

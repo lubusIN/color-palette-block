@@ -2,7 +2,7 @@
 Contributors:      lubus, ajitbohra, punitv342
 Tags:              gutenberg, block, color, palette, design system
 Requires at least: 6.6
-Tested up to:      7.0
+Tested up to:      7.2
 Requires PHP:      7.4
 Stable tag:        2.0.0
 License:           MIT
@@ -144,6 +144,10 @@ Yes. The palette layout is responsive and adapts to different screen sizes.
 3. Copy color values in HEX, RGB, HSL, or CSS variable format.
 
 == Changelog ==
+
+= 2.0.1 =
+* Tested: Verified compatibility with WordPress 6.7.
+* Updated: Plugin header metadata and readme documentation.
 
 = 2.0.0 =
 
