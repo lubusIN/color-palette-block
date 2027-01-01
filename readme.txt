@@ -38,7 +38,7 @@ Color Palette Block makes it easy to present colors clearly for designers, clien
 ### How It Works
 
 1. Insert the **Color Palette** block in any post or page.
-2. Add swatches manually, import from theme colors, or generate random swatches.
+2. Add swatches manually, paste a list of colors, import theme colors, or generate random swatches.
 3. Select your preferred display style and swatch sizing.
 4. Copy color values in the format you need while previewing changes instantly.
 
@@ -116,6 +116,7 @@ You can add colors in several ways:
 * Use the + button in the swatch list/grid.
 * Import theme colors using the "Theme Colors" option.
 * Generate random swatches using "Surprise Me".
+* In an empty palette, paste opaque HEX, RGB or HSL colors separated by commas (e.g. `#f60, #0055aa, rgb(0, 128, 0)`) and click "Add Colors" or press Enter.
 
 ### 2. What color formats can I copy?
 

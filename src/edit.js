@@ -2,6 +2,7 @@
  * WordPress dependencies
  */
 import { __ } from "@wordpress/i18n";
+import { useState } from "@wordpress/element";
 import {
 	BlockControls,
 	InspectorControls,
@@ -10,9 +11,13 @@ import {
 } from "@wordpress/block-editor";
 import {
 	Button,
+	Flex,
+	FlexBlock,
+	Notice,
 	PanelBody,
 	Placeholder,
 	RangeControl,
+	TextControl,
 	ToolbarGroup,
 	ToolbarButton,
 } from "@wordpress/components";
@@ -31,6 +36,7 @@ import {
 	SWATCH_BLOCK_NAME,
 } from "./utils/createSwatchBlocks";
 import generateColorName from "./utils/generateColorName";
+import { normalizeColorToHex } from "./utils/colorValue";
 
 const ALLOWED_BLOCKS = [SWATCH_BLOCK_NAME];
 const DEFAULT_SWATCH_SIZE = 100;
@@ -66,6 +72,94 @@ const createRandomSwatchBlock = () => {
 		name: generateColorName(color),
 	});
 };
+
+/**
+ * Split at top-level commas, keeping the arguments of rgb() and hsl() together.
+ * Swatches store opaque hex, so don't silently discard an alpha channel.
+ */
+const parseColorList = (value) => {
+	const colors = [];
+	let start = 0;
+
+	for (const match of (value + ",").matchAll(/\([^()]*\)|,/g)) {
+		if (match[0] !== ",") {
+			continue;
+		}
+		const color = value.slice(start, match.index).trim();
+		start = match.index + 1;
+		const hex = normalizeColorToHex(color);
+		if (
+			!hex ||
+			!window.CSS.supports("color", color) ||
+			color.includes("/") ||
+			color.split(",").length > 3
+		) {
+			return [];
+		}
+		colors.push(hex);
+	}
+
+	return colors;
+};
+
+function ColorListInput({ onInsert }) {
+	const [value, setValue] = useState("");
+	const [invalid, setInvalid] = useState(false);
+
+	const addColors = () => {
+		const colors = parseColorList(value);
+		// Don't replace the placeholder (and the user's input) with a partial list.
+		if (!colors.length) {
+			setInvalid(true);
+			return;
+		}
+
+		onInsert(colors.map((color) => createSwatchBlock({ color })));
+	};
+
+	return (
+		<Flex direction="column" align="stretch" style={{ flexBasis: "100%" }}>
+			<Flex align="flex-end" wrap>
+				<FlexBlock>
+					<TextControl
+						label={__("Comma-separated colors", "color-palette-block")}
+						placeholder="#f60, #0055aa, rgb(0, 128, 0)"
+						value={value}
+						aria-invalid={invalid}
+						onChange={(text) => {
+							setValue(text);
+							setInvalid(false);
+						}}
+						onKeyDown={(event) => {
+							if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+								event.preventDefault();
+								event.stopPropagation();
+								addColors();
+							}
+						}}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+				</FlexBlock>
+				<Button
+					variant="secondary"
+					onClick={addColors}
+					disabled={!value.trim()}
+				>
+					{__("Add Colors", "color-palette-block")}
+				</Button>
+			</Flex>
+			{invalid && (
+				<Notice status="error" isDismissible={false}>
+					{__(
+						"Enter valid HEX, RGB or HSL colors without transparency or empty entries.",
+						"color-palette-block",
+					)}
+				</Notice>
+			)}
+		</Flex>
+	);
+}
 
 /**
  * Editor component for the parent color palette block.
@@ -212,6 +306,7 @@ export default function Edit({
 							<Button variant="secondary" onClick={addSingleSwatch}>
 								{__("Add Swatch", "color-palette-block")}
 							</Button>
+							<ColorListInput onInsert={insertSwatches} />
 							{/* Keep the inner blocks mount available so placeholder actions can insert the first swatch. */}
 							<div {...innerBlocksProps} style={{ display: "none" }} />
 						</Placeholder>
