@@ -2,7 +2,7 @@
  * WordPress dependencies
  */
 import { __ } from "@wordpress/i18n";
-import { useState } from "@wordpress/element";
+import { useId, useState } from "@wordpress/element";
 import {
 	BlockControls,
 	InspectorControls,
@@ -105,6 +105,7 @@ const parseColorList = (value) => {
 function ColorListInput({ onInsert }) {
 	const [value, setValue] = useState("");
 	const [invalid, setInvalid] = useState(false);
+	const errorId = useId();
 
 	const addColors = () => {
 		const colors = parseColorList(value);
@@ -126,6 +127,7 @@ function ColorListInput({ onInsert }) {
 						placeholder="#f60, #0055aa, rgb(0, 128, 0)"
 						value={value}
 						aria-invalid={invalid}
+						aria-describedby={invalid ? errorId : undefined}
 						onChange={(text) => {
 							setValue(text);
 							setInvalid(false);
@@ -151,10 +153,12 @@ function ColorListInput({ onInsert }) {
 			</Flex>
 			{invalid && (
 				<Notice status="error" isDismissible={false}>
-					{__(
-						"Enter valid HEX, RGB or HSL colors without transparency or empty entries.",
-						"color-palette-block",
-					)}
+					<span id={errorId}>
+						{__(
+							"Enter valid HEX, RGB or HSL colors without transparency or empty entries.",
+							"color-palette-block",
+						)}
+					</span>
 				</Notice>
 			)}
 		</Flex>
