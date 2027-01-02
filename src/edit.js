@@ -11,7 +11,6 @@ import {
 } from "@wordpress/block-editor";
 import {
 	Button,
-	Flex,
 	FlexBlock,
 	Notice,
 	PanelBody,
@@ -20,6 +19,10 @@ import {
 	TextControl,
 	ToolbarGroup,
 	ToolbarButton,
+	__experimentalDivider as Divider,
+	__experimentalHStack as HStack,
+	__experimentalText as Text,
+	__experimentalVStack as VStack,
 } from "@wordpress/components";
 import { useDispatch, useSelect } from "@wordpress/data";
 import { plus } from "@wordpress/icons";
@@ -108,6 +111,10 @@ function ColorListInput({ onInsert }) {
 	const errorId = useId();
 
 	const addColors = () => {
+		if (!value.trim()) {
+			return;
+		}
+
 		const colors = parseColorList(value);
 		// Don't replace the placeholder (and the user's input) with a partial list.
 		if (!colors.length) {
@@ -119,12 +126,16 @@ function ColorListInput({ onInsert }) {
 	};
 
 	return (
-		<Flex direction="column" align="stretch" style={{ flexBasis: "100%" }}>
-			<Flex align="flex-end" wrap>
+		<VStack spacing={2} expanded={false}>
+			<HStack spacing={2} alignment="center" wrap>
 				<FlexBlock>
 					<TextControl
 						label={__("Comma-separated colors", "color-palette-block")}
-						placeholder="#f60, #0055aa, rgb(0, 128, 0)"
+						hideLabelFromVision
+						placeholder={__(
+							"Enter colors: #f60, #0055aa, rgb(0, 128, 0)",
+							"color-palette-block",
+						)}
 						value={value}
 						aria-invalid={invalid}
 						aria-describedby={invalid ? errorId : undefined}
@@ -147,10 +158,11 @@ function ColorListInput({ onInsert }) {
 					variant="secondary"
 					onClick={addColors}
 					disabled={!value.trim()}
+					__next40pxDefaultSize
 				>
 					{__("Add Colors", "color-palette-block")}
 				</Button>
-			</Flex>
+			</HStack>
 			{invalid && (
 				<Notice status="error" isDismissible={false}>
 					<span id={errorId}>
@@ -161,7 +173,7 @@ function ColorListInput({ onInsert }) {
 					</span>
 				</Notice>
 			)}
-		</Flex>
+		</VStack>
 	);
 }
 
@@ -292,25 +304,43 @@ export default function Edit({
 							icon={<ColorPaletteIcon />}
 							label={__("Color Palette", "color-palette-block")}
 							instructions={__(
-								"Add swatches, import theme colors, or generate a random palette.",
+								"Start with theme colors, generate a palette, or add your own.",
 								"color-palette-block",
 							)}
 						>
-							{themeColors.length > 0 && (
-								<Button variant="primary" onClick={addThemeColors}>
-									{__("Theme Colors", "color-palette-block")}
-								</Button>
-							)}
-							<Button
-								variant={themeColors.length > 0 ? "secondary" : "primary"}
-								onClick={addRandomPalette}
+							<VStack
+								spacing={4}
+								style={{ flexBasis: "100%", width: "100%", maxWidth: "645px" }}
 							>
-								{__("Surprise Me", "color-palette-block")}
-							</Button>
-							<Button variant="secondary" onClick={addSingleSwatch}>
-								{__("Add Swatch", "color-palette-block")}
-							</Button>
-							<ColorListInput onInsert={insertSwatches} />
+								<HStack spacing={2} justify="flex-start" wrap>
+									{themeColors.length > 0 && (
+										<Button variant="primary" onClick={addThemeColors}>
+											{__("Theme Colors", "color-palette-block")}
+										</Button>
+									)}
+									<Button
+										variant={themeColors.length > 0 ? "secondary" : "primary"}
+										onClick={addRandomPalette}
+									>
+										{__("Surprise Me", "color-palette-block")}
+									</Button>
+									<Button variant="secondary" onClick={addSingleSwatch}>
+										{__("Add Swatch", "color-palette-block")}
+									</Button>
+								</HStack>
+								<HStack spacing={3} alignment="center" aria-hidden="true">
+									<FlexBlock>
+										<Divider style={{ color: "#ddd" }} />
+									</FlexBlock>
+									<Text variant="muted" upperCase size={11}>
+										{__("or", "color-palette-block")}
+									</Text>
+									<FlexBlock>
+										<Divider style={{ color: "#ddd" }} />
+									</FlexBlock>
+								</HStack>
+								<ColorListInput onInsert={insertSwatches} />
+							</VStack>
 							{/* Keep the inner blocks mount available so placeholder actions can insert the first swatch. */}
 							<div {...innerBlocksProps} style={{ display: "none" }} />
 						</Placeholder>
